@@ -14,21 +14,19 @@ jobs:
         python-version: ['3.9', '3.13']
     steps:
       - name: Checkout code
-        uses: actions/checkout@v5
+        uses: actions/checkout@v6
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      # Python is installed by uv (python-build-standalone), not actions/setup-python:
+      # setup-python no longer provides 3.9 on recent ubuntu-latest images.
+      - name: Install uv and Python ${{ matrix.python-version }}
+        uses: astral-sh/setup-uv@v8.1.0
         with:
           python-version: ${{ matrix.python-version }}
-
-      - name: Install uv
-        uses: astral-sh/setup-uv@v4
-        with:
           enable-cache: true
 
       - name: Install dependencies
         # dev group: pytest + saxonche (EN 16931 schematron tests)
-        run: uv sync --group dev --python ${{ matrix.python-version }}
+        run: uv sync --group dev
 
       - name: Run tests with coverage
         run: |
