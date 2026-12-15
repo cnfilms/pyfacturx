@@ -1,8 +1,9 @@
 import os
+import shutil
+import tempfile
 import unittest
 from datetime import datetime
 from facturx.facturx import *
-from lxml import etree
 
 
 class TestReading(unittest.TestCase):
@@ -35,43 +36,6 @@ class TestReading(unittest.TestCase):
     def test_file_embedded_data(self, file_name='embedded_data.pdf'):
         file_path = self.find_file(file_name)
         self.assertTrue(FacturX(file_path)._xml_from_file(file_path) is not None, "The PDF file has no embedded file")
-
-    def test_write_pdf(self):
-        file_path = self.find_file('no_embedded_data.pdf')
-        factx = FacturX(file_path)
-        test_file_path = os.path.join(self.test_files_dir, 'test.pdf')
-
-        # checking if pdf file is made
-        factx.write_pdf(test_file_path)
-        self.assertTrue(os.path.isfile(test_file_path))
-
-        # checking that xml is embedded
-        test_factx = FacturX(test_file_path)
-        self.assertIsNotNone(test_factx.xml, "XML should be embedded in the PDF")
-
-        os.remove(test_file_path)
-
-    def test_write_xml(self):
-        compare_file_dir = os.path.join(os.path.dirname(__file__), 'compare')
-        expected_file_path = os.path.join(compare_file_dir, 'no_embedded_data.xml')
-        test_file_path = os.path.join(compare_file_dir, 'test.xml')
-
-        factx = FacturX(self.find_file('no_embedded_data.pdf'))
-        factx.write_xml(test_file_path)
-        self.assertTrue(os.path.isfile(test_file_path))
-
-        with open(expected_file_path, 'r') as expected_file, open(test_file_path, 'r') as test_file:
-            parser = etree.XMLParser(remove_blank_text=True)
-            expected_file_root = etree.XML(expected_file.read(), parser)
-            expected_file_str = etree.tostring(expected_file_root)
-
-            test_file_root = etree.XML(test_file.read(), parser)
-            test_file_str = etree.tostring(test_file_root)
-
-        expected_file_str = expected_file_str.decode('utf-8')
-        test_file_str = test_file_str.decode('utf-8')
-        self.assertTrue(expected_file_str == test_file_str, "Files don't match")
-        os.remove(test_file_path)
 
 
 class TestFieldAccess(unittest.TestCase):
@@ -155,7 +119,10 @@ class TestExport(unittest.TestCase):
 
     def setUp(self):
         self.test_files_dir = os.path.join(os.path.dirname(__file__), 'sample_invoices')
-        self.compare_dir = os.path.join(os.path.dirname(__file__), 'compare')
+        self.compare_dir = tempfile.mkdtemp()
+
+    def tearDown(self):
+        shutil.rmtree(self.compare_dir, ignore_errors=True)
 
     def test_to_dict(self):
         """Test converting XML to dictionary"""

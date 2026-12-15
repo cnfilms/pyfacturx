@@ -35,3 +35,8 @@ exclude = ["*.__pycache__*"]
     "flavors/**/*.xmp",
     "flavors/**/*.yml",
 ]
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "saxonche==13.1.1",  # EN 16931 schematron (XSLT 2.0) in facturx/tests/en16931
+]
