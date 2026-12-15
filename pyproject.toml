@@ -24,10 +24,10 @@ dependencies = [
 ]
 
 [tool.pytest.ini_options]
-testpaths = ["facturx/tests"]
+testpaths = ["tests"]
 
 [tool.setuptools.packages.find]
-where = ["."]
+where = ["src"]
 include = ["facturx*"]
 exclude = ["*.__pycache__*"]
 
@@ -43,5 +43,5 @@ exclude = ["*.__pycache__*"]
 dev = [
     "pytest>=8",
     "pytest-cov>=7.1.0",
-    "saxonche==13.1.1",  # EN 16931 schematron (XSLT 2.0) in facturx/tests/en16931
+    "saxonche==13.1.1",  # EN 16931 schematron (XSLT 2.0) in tests/en16931
 ]
