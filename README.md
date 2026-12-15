@@ -103,26 +103,26 @@ The library includes comprehensive test coverage:
 
 ```bash
 # Run all tests
-python -m unittest facturx.tests.test_facturx -v
+python -m unittest tests.test_facturx -v
 
 # Run specific test class
-python -m unittest facturx.tests.test_facturx.TestFieldAccess -v
+python -m unittest tests.test_facturx.TestFieldAccess -v
 
 # Run single test
-python -m unittest facturx.tests.test_facturx.TestReading.test_file_embedded_data
+python -m unittest tests.test_facturx.TestReading.test_file_embedded_data
 ```
 
 ### EN 16931 business rules (schematron)
 
-The XSD only checks the structure. `facturx/tests/test_en16931_schematron.py` also runs the
+The XSD only checks the structure. `tests/test_en16931_schematron.py` also runs the
 official EN 16931 CII schematron (XSLT 2.0 from
 [ConnectingEurope/eInvoicing-EN16931](https://github.com/ConnectingEurope/eInvoicing-EN16931),
-version in `facturx/tests/en16931/__init__.py`) on the `en16931_fe` XML, through Saxon-HE
+version in `tests/en16931/__init__.py`) on the `en16931_fe` XML, through Saxon-HE
 (`saxonche`, `dev` dependency group, no Java needed). These tests are skipped when `saxonche`
 is not installed.
 
 ```bash
-uv run --group dev pytest facturx/tests/test_en16931_schematron.py
+uv run --group dev pytest tests/test_en16931_schematron.py
 ```
 
 ## Requirements

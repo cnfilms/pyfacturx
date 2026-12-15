@@ -1,5 +1,5 @@
 """
-EN 16931 business rules (official schematron, see facturx/tests/en16931) on the XML that
+EN 16931 business rules (official schematron, see tests/en16931) on the XML that
 pyfacturx writes for the ``en16931_fe`` level.
 
 The scenarios mirror how the library is used in production:
@@ -23,7 +23,7 @@ from lxml import etree
 from pypdf import PdfWriter
 
 from facturx import FacturX
-from facturx.tests.en16931 import VERSION, en16931_fatal_rules, en16931_report, saxon_available
+from tests.en16931 import VERSION, en16931_fatal_rules, en16931_report, saxon_available
 
 LEVEL = "en16931_fe"
 NS = {"ram": "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100"}
