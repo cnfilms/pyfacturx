@@ -1,5 +1,6 @@
 import hashlib
 import io
+import os
 
 from pypdf import PdfWriter, PdfReader
 from pypdf.generic import (DictionaryObject, NumberObject, NameObject, create_string_object, ArrayObject,
@@ -8,6 +9,21 @@ from pypdf.generic import (DictionaryObject, NumberObject, NameObject, create_st
 from facturx.utils.logger import logger
 from facturx.utils.writer_utils import get_original_output_intents, base_info2pdf_metadata, get_pdf_timestamp, \
     read_icc_profile, create_output_intent, prepare_pdf_metadata_txt, prepare_pdf_metadata_xml
+
+# sRGB profile embedded in the PDF/A-3 OutputIntent when the source PDF has none:
+# - colord's sRGB (ICC v4) when installed (package colord-data), as in previous versions
+# - otherwise sRGB2014.icc (ICC v2) shipped with the package. International Color Consortium:
+#   "may be copied, distributed, embedded, made, used, and sold without restriction"
+#   (https://registry.color.org/profile-library/#license)
+SYSTEM_SRGB_ICC_PATH = '/usr/share/color/icc/colord/sRGB.icc'
+SRGB_ICC_PATH = os.path.join(os.path.dirname(__file__), 'icc', 'sRGB2014.icc')
+
+
+def srgb_icc_path():
+    if os.path.isfile(SYSTEM_SRGB_ICC_PATH):
+        return SYSTEM_SRGB_ICC_PATH
+    logger.debug('%s not found, using %s', SYSTEM_SRGB_ICC_PATH, SRGB_ICC_PATH)
+    return SRGB_ICC_PATH
 
 file_types = (io.IOBase,)
 unicode = str
@@ -99,8 +115,7 @@ class FacturXPDFWriter(PdfWriter):
 
         if not res_output_intents:
             # logger.info("No OutputIntent found, embedding sRGB ICC profile")
-            icc_path = "/usr/share/color/icc/colord/sRGB.icc"
-            icc_bytes = read_icc_profile(icc_path)
+            icc_bytes = read_icc_profile(srgb_icc_path())
             output_intent_obj = create_output_intent(self, icc_bytes)
             res_output_intents.append(output_intent_obj)
 
