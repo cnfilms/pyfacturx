@@ -1,4 +1,5 @@
-<rsm:CrossIndustryInvoice xmlns:qdt="urn:un:unece:uncefact:data:standard:QualifiedDataType:100" xmlns:ram="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100" xmlns:rsm="urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100" xmlns:udt="urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<?xml version='1.0' encoding='UTF-8'?>
+<rsm:CrossIndustryInvoice xmlns:rsm="urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100" xmlns:ram="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100" xmlns:qdt="urn:un:unece:uncefact:data:standard:QualifiedDataType:100" xmlns:udt="urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <rsm:ExchangedDocumentContext>
     <ram:BusinessProcessSpecifiedDocumentContextParameter>
       <ram:ID>S1</ram:ID>
@@ -26,13 +27,15 @@
       <ram:SubjectCode>AAB</ram:SubjectCode>
     </ram:IncludedNote>
     <ram:IncludedNote>
-      <ram:Content>DISTRI TEST SAS - RCS PARIS - APE : 5913A - SIRET : 12345678900011</ram:Content>
+      <ram:Content>FOURNISSEUR TEST SAS - RCS PARIS - APE : 5913A - SIRET : 12345678900011</ram:Content>
       <ram:SubjectCode>ABL</ram:SubjectCode>
     </ram:IncludedNote>
   </rsm:ExchangedDocument>
   <rsm:SupplyChainTradeTransaction>
     <ram:IncludedSupplyChainTradeLineItem>
-      <ram:AssociatedDocumentLineDocument><ram:LineID>1</ram:LineID></ram:AssociatedDocumentLineDocument>
+      <ram:AssociatedDocumentLineDocument>
+        <ram:LineID>1</ram:LineID>
+      </ram:AssociatedDocumentLineDocument>
       <ram:SpecifiedTradeProduct>
         <ram:SellerAssignedID>160000</ram:SellerAssignedID>
         <ram:Name>FILM TEST</ram:Name>
@@ -62,12 +65,13 @@
       </ram:SpecifiedLineTradeSettlement>
     </ram:IncludedSupplyChainTradeLineItem>
     <ram:IncludedSupplyChainTradeLineItem>
-      <ram:AssociatedDocumentLineDocument><ram:LineID>2</ram:LineID></ram:AssociatedDocumentLineDocument>
+      <ram:AssociatedDocumentLineDocument>
+        <ram:LineID>2</ram:LineID>
+      </ram:AssociatedDocumentLineDocument>
       <ram:SpecifiedTradeProduct>
         <ram:SellerAssignedID>160000</ram:SellerAssignedID>
         <ram:BuyerAssignedID>06993</ram:BuyerAssignedID>
         <ram:Name>FILM TEST</ram:Name>
-        <ram:Description>MG</ram:Description>
         <ram:ApplicableProductCharacteristic>
           <ram:Description>TAUX_LOCATION</ram:Description>
           <ram:Value>50.0</ram:Value>
@@ -93,7 +97,9 @@
       </ram:SpecifiedLineTradeSettlement>
     </ram:IncludedSupplyChainTradeLineItem>
     <ram:IncludedSupplyChainTradeLineItem>
-      <ram:AssociatedDocumentLineDocument><ram:LineID>3</ram:LineID></ram:AssociatedDocumentLineDocument>
+      <ram:AssociatedDocumentLineDocument>
+        <ram:LineID>3</ram:LineID>
+      </ram:AssociatedDocumentLineDocument>
       <ram:SpecifiedTradeProduct>
         <ram:SellerAssignedID>160000</ram:SellerAssignedID>
         <ram:BuyerAssignedID>06994</ram:BuyerAssignedID>
@@ -127,7 +133,7 @@
       <ram:BuyerReference>04373 DGATL-DC-PAICT</ram:BuyerReference>
       <ram:SellerTradeParty>
         <ram:GlobalID schemeID="0009">12345678900011</ram:GlobalID>
-        <ram:Name>DISTRI TEST</ram:Name>
+        <ram:Name>FOURNISSEUR TEST</ram:Name>
         <ram:SpecifiedLegalOrganization>
           <ram:ID schemeID="0002">123456789</ram:ID>
         </ram:SpecifiedLegalOrganization>
@@ -173,8 +179,8 @@
     <ram:ApplicableHeaderTradeDelivery>
       <ram:ShipToTradeParty>
         <ram:ID>123456</ram:ID>
+        <ram:Name>LE CINEMA</ram:Name>
         <ram:PostalTradeAddress>
-          <ram:LineOne>LE CINEMA</ram:LineOne>
           <ram:CityName>LYON</ram:CityName>
           <ram:CountryID>FR</ram:CountryID>
         </ram:PostalTradeAddress>
@@ -226,7 +232,6 @@
       </ram:SpecifiedTradePaymentTerms>
       <ram:SpecifiedTradeSettlementHeaderMonetarySummation>
         <ram:LineTotalAmount>83.81</ram:LineTotalAmount>
-        <ram:AllowanceTotalAmount>0</ram:AllowanceTotalAmount>
         <ram:TaxBasisTotalAmount>83.81</ram:TaxBasisTotalAmount>
         <ram:TaxTotalAmount currencyID="EUR">10.88</ram:TaxTotalAmount>
         <ram:GrandTotalAmount>94.69</ram:GrandTotalAmount>

@@ -9,10 +9,10 @@
     </ram:GuidelineSpecifiedDocumentContextParameter>
   </rsm:ExchangedDocumentContext>
   <rsm:ExchangedDocument>
-    <ram:ID>260900001</ram:ID>
-    <ram:TypeCode>380</ram:TypeCode>
+    <ram:ID>A260900001</ram:ID>
+    <ram:TypeCode>381</ram:TypeCode>
     <ram:IssueDateTime>
-      <udt:DateTimeString format="102">20260930</udt:DateTimeString>
+      <udt:DateTimeString format="102">20261015</udt:DateTimeString>
     </ram:IssueDateTime>
     <ram:IncludedNote>
       <ram:Content>Tout retard de paiement donnera lieu a une penalite egale a 3 fois le taux legal</ram:Content>
@@ -25,10 +25,6 @@
     <ram:IncludedNote>
       <ram:Content>Montant net d'escompte. TVA acquittee sur les debits.</ram:Content>
       <ram:SubjectCode>AAB</ram:SubjectCode>
-    </ram:IncludedNote>
-    <ram:IncludedNote>
-      <ram:Content>DISTRI TEST SAS - RCS PARIS - APE : 5913A - SIRET : 12345678900011</ram:Content>
-      <ram:SubjectCode>ABL</ram:SubjectCode>
     </ram:IncludedNote>
   </rsm:ExchangedDocument>
   <rsm:SupplyChainTradeTransaction>
@@ -133,7 +129,7 @@
       <ram:BuyerReference>04373 DGATL-DC-PAICT</ram:BuyerReference>
       <ram:SellerTradeParty>
         <ram:GlobalID schemeID="0009">12345678900011</ram:GlobalID>
-        <ram:Name>DISTRI TEST</ram:Name>
+        <ram:Name>FOURNISSEUR TEST</ram:Name>
         <ram:SpecifiedLegalOrganization>
           <ram:ID schemeID="0002">123456789</ram:ID>
         </ram:SpecifiedLegalOrganization>
@@ -227,7 +223,7 @@
       </ram:BillingSpecifiedPeriod>
       <ram:SpecifiedTradePaymentTerms>
         <ram:DueDateDateTime>
-          <udt:DateTimeString format="102">20261030</udt:DateTimeString>
+          <udt:DateTimeString format="102">20261015</udt:DateTimeString>
         </ram:DueDateDateTime>
       </ram:SpecifiedTradePaymentTerms>
       <ram:SpecifiedTradeSettlementHeaderMonetarySummation>
@@ -237,6 +233,12 @@
         <ram:GrandTotalAmount>94.69</ram:GrandTotalAmount>
         <ram:DuePayableAmount>94.69</ram:DuePayableAmount>
       </ram:SpecifiedTradeSettlementHeaderMonetarySummation>
+      <ram:InvoiceReferencedDocument>
+        <ram:IssuerAssignedID>260900001</ram:IssuerAssignedID>
+        <ram:FormattedIssueDateTime>
+          <qdt:DateTimeString format="102">20260930</qdt:DateTimeString>
+        </ram:FormattedIssueDateTime>
+      </ram:InvoiceReferencedDocument>
     </ram:ApplicableHeaderTradeSettlement>
   </rsm:SupplyChainTradeTransaction>
 </rsm:CrossIndustryInvoice>

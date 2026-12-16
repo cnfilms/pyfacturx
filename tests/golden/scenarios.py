@@ -1,7 +1,7 @@
 """
-The invoices of ``generate_v3.py`` written with the v4 model: same data, same applications
-(distri-api: French invoices and credit notes, basicwl or en16931_fe; allemagne: German
-ZUGFeRD invoices, en16931_fe).
+Real-life invoices: French invoices and credit notes sent to an approved platform (basicwl or
+en16931_fe) and German ZUGFeRD invoices (en16931_fe). Their XML is frozen in
+tests/golden/expected.
 """
 
 from datetime import date
@@ -48,31 +48,31 @@ def _totals(taxes: List[TradeTax]) -> MonetarySummation:
 
 
 # ------------------------------------------------------------------------------------------------
-# distri-api
+# French invoices
 # ------------------------------------------------------------------------------------------------
-DISTRI_SIRET = "12345678900011"
-CINEMA_SIRET = "98765432100022"
+FR_SELLER_SIRET = "12345678900011"
+FR_BUYER_SIRET = "98765432100022"
 
 # (montant_reel, coef_mult, num_bordereau, taux_reel, description)
-DISTRI_LINES: List[Tuple[Decimal, Decimal, str, float, Optional[str]]] = [
+FR_LINES: List[Tuple[Decimal, Decimal, str, float, Optional[str]]] = [
     (Decimal("50.00"), Decimal("1.1"), "", 50.0, "MG"),
     (Decimal("8.81"), Decimal("1.1"), "06993", 50.0, None),
     (Decimal("25.00"), Decimal("1.2"), "06994", 0.0, "Frais de port"),
 ]
 
-DISTRI_NOTES = [
+FR_NOTES = [
     Note("Tout retard de paiement donnera lieu a une penalite egale a 3 fois le taux legal", "PMD"),
     Note("Indemnite forfaitaire de 40 euros pour frais de recouvrement", "PMT"),
     Note("Montant net d'escompte. TVA acquittee sur les debits.", "AAB"),
 ]
 
 
-def _distri_document(level: Level, type_code: DocumentTypeCode) -> CrossIndustryInvoice:
-    legal_id = DISTRI_SIRET[:9] if level == Level.EN16931_FE else DISTRI_SIRET
-    buyer_legal_id = CINEMA_SIRET[:9] if level == Level.EN16931_FE else CINEMA_SIRET
+def _fr_document(level: Level, type_code: DocumentTypeCode) -> CrossIndustryInvoice:
+    legal_id = FR_SELLER_SIRET[:9] if level == Level.EN16931_FE else FR_SELLER_SIRET
+    buyer_legal_id = FR_BUYER_SIRET[:9] if level == Level.EN16931_FE else FR_BUYER_SIRET
     seller = TradeParty(
-        name="DISTRI TEST",
-        global_id=Identifier(DISTRI_SIRET, SIRET),
+        name="FOURNISSEUR TEST",
+        global_id=Identifier(FR_SELLER_SIRET, SIRET),
         legal_registration=Identifier(legal_id, SIREN),
         address=PostalAddress(country_code="FR", post_code="75003", line_one="1 RUE DES ARCHIVES", city="PARIS"),
         electronic_address=ElectronicAddress(FR_PLATFORM, "123456789"),
@@ -80,7 +80,7 @@ def _distri_document(level: Level, type_code: DocumentTypeCode) -> CrossIndustry
     )
     buyer = TradeParty(
         name="CINEMA TEST SARL",
-        global_id=Identifier(CINEMA_SIRET, SIRET),
+        global_id=Identifier(FR_BUYER_SIRET, SIRET),
         legal_registration=Identifier(buyer_legal_id, SIREN),
         address=PostalAddress(country_code="FR", post_code="69001", line_one="2 PLACE DU CINEMA", city="LYON"),
         electronic_address=ElectronicAddress(FR_PLATFORM, "987654321"),
@@ -88,7 +88,7 @@ def _distri_document(level: Level, type_code: DocumentTypeCode) -> CrossIndustry
     )
 
     breakdown: Dict[Decimal, Tuple[Decimal, Decimal]] = {}
-    for amount, coef, _, _, _ in DISTRI_LINES:
+    for amount, coef, _, _, _ in FR_LINES:
         basis, tax = breakdown.get(coef, (Decimal("0"), Decimal("0")))
         breakdown[coef] = (basis + amount, tax + (amount * coef - amount).quantize(CENT))
     taxes = [
@@ -108,19 +108,19 @@ def _distri_document(level: Level, type_code: DocumentTypeCode) -> CrossIndustry
             description=description,
             characteristics=[ProductCharacteristic("TAUX_LOCATION", str(taux))],
         )
-        for index, (amount, coef, num_bordereau, taux, description) in enumerate(DISTRI_LINES, start=1)
+        for index, (amount, coef, num_bordereau, taux, description) in enumerate(FR_LINES, start=1)
     ]
 
     invoice_date = date(2026, 9, 30)
     if type_code == DocumentTypeCode.INVOICE:
         number, issue_date, due_date = "260900001", invoice_date, date(2026, 10, 30)
-        notes = DISTRI_NOTES + [
-            Note("DISTRI TEST SAS - RCS PARIS - APE : 5913A - SIRET : " + DISTRI_SIRET, "ABL")
+        notes = FR_NOTES + [
+            Note("FOURNISSEUR TEST SAS - RCS PARIS - APE : 5913A - SIRET : " + FR_SELLER_SIRET, "ABL")
         ]
         preceding = None
     else:
         number, issue_date, due_date = "A260900001", date(2026, 10, 15), date(2026, 10, 15)
-        notes = list(DISTRI_NOTES)
+        notes = list(FR_NOTES)
         preceding = InvoiceReference("260900001", invoice_date)
 
     return CrossIndustryInvoice(
@@ -153,21 +153,21 @@ def _distri_document(level: Level, type_code: DocumentTypeCode) -> CrossIndustry
 
 
 # ------------------------------------------------------------------------------------------------
-# allemagne
+# German ZUGFeRD invoices
 # ------------------------------------------------------------------------------------------------
 # (amount_ht, vat_rate, label, identifier)
-ALLEMAGNE_LINES: List[Tuple[Decimal, Decimal, str, Optional[str]]] = [
+DE_LINES: List[Tuple[Decimal, Decimal, str, Optional[str]]] = [
     (Decimal("1000.00"), Decimal("19.00"), "Festpreis Film A", "4711-01"),
     (Decimal("0.05"), Decimal("19.00"), "Werbung", None),
     (Decimal("100.00"), Decimal("7.00"), "Festpreis Film B", "4711-02"),
 ]
 
 
-def _allemagne_document(
+def _de_document(
     type_code: DocumentTypeCode, iban: bool = True, preceding: Optional[str] = None
 ) -> CrossIndustryInvoice:
     breakdown: Dict[Decimal, Decimal] = {}
-    for amount, rate, _, _ in ALLEMAGNE_LINES:
+    for amount, rate, _, _ in DE_LINES:
         breakdown[rate] = breakdown.get(rate, Decimal("0")) + amount
     taxes = [
         TradeTax(basis_amount=basis, calculated_amount=(basis * rate / 100).quantize(CENT), category_code="S", rate=rate)
@@ -200,7 +200,7 @@ def _allemagne_document(
                 vat_rate=rate,
                 seller_assigned_id=identifier,
             )
-            for index, (amount, rate, label, identifier) in enumerate(ALLEMAGNE_LINES, start=1)
+            for index, (amount, rate, label, identifier) in enumerate(DE_LINES, start=1)
         ],
         delivery_date=date(2026, 11, 25),
         payment_means=(
@@ -215,26 +215,26 @@ def _allemagne_document(
 
 
 SCENARIOS: Dict[str, Tuple[Level, Callable[[], CrossIndustryInvoice]]] = {
-    "distri_invoice_basicwl": (Level.BASICWL, lambda: _distri_document(Level.BASICWL, DocumentTypeCode.INVOICE)),
-    "distri_credit_note_basicwl": (
+    "fr_invoice_basicwl": (Level.BASICWL, lambda: _fr_document(Level.BASICWL, DocumentTypeCode.INVOICE)),
+    "fr_credit_note_basicwl": (
         Level.BASICWL,
-        lambda: _distri_document(Level.BASICWL, DocumentTypeCode.CREDIT_NOTE),
+        lambda: _fr_document(Level.BASICWL, DocumentTypeCode.CREDIT_NOTE),
     ),
-    "distri_invoice_en16931_fe": (
+    "fr_invoice_en16931_fe": (
         Level.EN16931_FE,
-        lambda: _distri_document(Level.EN16931_FE, DocumentTypeCode.INVOICE),
+        lambda: _fr_document(Level.EN16931_FE, DocumentTypeCode.INVOICE),
     ),
-    "distri_credit_note_en16931_fe": (
+    "fr_credit_note_en16931_fe": (
         Level.EN16931_FE,
-        lambda: _distri_document(Level.EN16931_FE, DocumentTypeCode.CREDIT_NOTE),
+        lambda: _fr_document(Level.EN16931_FE, DocumentTypeCode.CREDIT_NOTE),
     ),
-    "allemagne_invoice": (Level.EN16931_FE, lambda: _allemagne_document(DocumentTypeCode.INVOICE)),
-    "allemagne_credit_note_without_iban": (
+    "de_invoice": (Level.EN16931_FE, lambda: _de_document(DocumentTypeCode.INVOICE)),
+    "de_credit_note_without_iban": (
         Level.EN16931_FE,
-        lambda: _allemagne_document(DocumentTypeCode.CREDIT_NOTE, iban=False, preceding="2026-0042"),
+        lambda: _de_document(DocumentTypeCode.CREDIT_NOTE, iban=False, preceding="2026-0042"),
     ),
-    "allemagne_corrected_invoice": (
+    "de_corrected_invoice": (
         Level.EN16931_FE,
-        lambda: _allemagne_document(DocumentTypeCode.CORRECTED_INVOICE, preceding="2026-0042"),
+        lambda: _de_document(DocumentTypeCode.CORRECTED_INVOICE, preceding="2026-0042"),
     ),
 }

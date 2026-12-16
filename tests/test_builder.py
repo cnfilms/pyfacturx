@@ -1,5 +1,5 @@
 """
-CrossIndustryInvoiceBuilder: XML written for the invoices of distri-api and allemagne
+CrossIndustryInvoiceBuilder: XML written for real-life French and German invoices
 (tests/golden), and repeated blocks (0..n) written without inheriting anything.
 """
 
@@ -37,7 +37,10 @@ def _texts(xml: etree._Element, xpath: str):
 
 
 class TestGoldenInvoices(unittest.TestCase):
-    """Same XML as tests/golden/expected (= v3 output with the 0..n bugs fixed, see git history)."""
+    """
+    Same XML as tests/golden/expected: the XML written by pyfacturx 3 for the same invoices, with
+    its bugs on repeated blocks fixed (the v3 files were removed with the v3 code, see git history).
+    """
 
     maxDiff = None
 
@@ -68,7 +71,7 @@ class TestRepeatedBlocks(unittest.TestCase):
     """v3 duplicated the last written block: values leaked to the next one or were overwritten."""
 
     def setUp(self):
-        self.invoice = SCENARIOS["distri_invoice_en16931_fe"][1]()
+        self.invoice = SCENARIOS["fr_invoice_en16931_fe"][1]()
         self.builder = CrossIndustryInvoiceBuilder(Level.EN16931_FE)
 
     def test_optional_line_values_are_not_inherited(self):
@@ -102,7 +105,7 @@ class TestRepeatedBlocks(unittest.TestCase):
 
 class TestMissingValues(unittest.TestCase):
     def setUp(self):
-        self.invoice = SCENARIOS["allemagne_invoice"][1]()
+        self.invoice = SCENARIOS["de_invoice"][1]()
         self.builder = CrossIndustryInvoiceBuilder(Level.EN16931_FE)
 
     def test_none_and_empty_string_are_not_written(self):
@@ -130,7 +133,7 @@ class TestLevels(unittest.TestCase):
             FacturXFactory("minimum")
 
     def test_basicwl_does_not_write_what_it_cannot_carry(self):
-        invoice = SCENARIOS["distri_invoice_basicwl"][1]()
+        invoice = SCENARIOS["fr_invoice_basicwl"][1]()
         xml = CrossIndustryInvoiceBuilder(Level.BASICWL).build(invoice)
         for tag in (
             "IncludedSupplyChainTradeLineItem",
@@ -146,7 +149,7 @@ class TestLevels(unittest.TestCase):
         )
 
     def test_dates_and_codes(self):
-        invoice = SCENARIOS["allemagne_corrected_invoice"][1]()
+        invoice = SCENARIOS["de_corrected_invoice"][1]()
         xml = CrossIndustryInvoiceBuilder(Level.EN16931_FE).build(invoice)
         self.assertEqual(["384"], _texts(xml, "//rsm:ExchangedDocument/ram:TypeCode"))
         self.assertEqual(["20261125"], _texts(xml, "//ram:IssueDateTime/udt:DateTimeString"))
@@ -156,7 +159,7 @@ class TestLevels(unittest.TestCase):
         self.assertEqual(["58"], _texts(xml, "//ram:SpecifiedTradeSettlementPaymentMeans/ram:TypeCode"))
 
     def test_serialize_keeps_non_ascii_characters(self):
-        invoice = SCENARIOS["allemagne_invoice"][1]()
+        invoice = SCENARIOS["de_invoice"][1]()
         invoice.buyer.address.city = "München"
         xml = serialize(CrossIndustryInvoiceBuilder(Level.EN16931_FE).build(invoice))
         self.assertIn("München".encode("utf-8"), xml)

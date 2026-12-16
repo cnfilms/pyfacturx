@@ -44,14 +44,14 @@ def _pdf_with_output_intent() -> bytes:
 
 class TestXsdValidator(unittest.TestCase):
     def test_valid(self):
-        level, build = SCENARIOS["allemagne_invoice"]
+        level, build = SCENARIOS["de_invoice"]
         factory = FacturXFactory(level)
         xml = factory.builder().build(build())
         self.assertEqual([], factory.validator().errors(xml))
         self.assertTrue(factory.validator().is_valid(serialize(xml)))
 
     def test_invalid_does_not_raise(self):
-        level, build = SCENARIOS["allemagne_invoice"]
+        level, build = SCENARIOS["de_invoice"]
         factory = FacturXFactory(level)
         xml = factory.builder().build(replace(build(), number=""))
         errors = factory.validator().errors(xml)
@@ -61,7 +61,7 @@ class TestXsdValidator(unittest.TestCase):
 
     def test_validated_against_the_xsd_of_the_level(self):
         """An EN 16931 invoice (with lines) is not a valid BASIC WL invoice."""
-        level, build = SCENARIOS["distri_invoice_en16931_fe"]
+        level, build = SCENARIOS["fr_invoice_en16931_fe"]
         xml = FacturXFactory(level).builder().build(build())
         self.assertTrue(FacturXFactory(Level.BASICWL).validator().errors(xml))
 
@@ -71,7 +71,7 @@ class TestReader(unittest.TestCase):
         self.assertIsNone(extract_xml(NO_EMBEDDED_DATA))
 
     def test_pdf_with_xml(self):
-        for source in ("embedded_data.pdf", "Facture_FR_EN16931.pdf"):
+        for source in ("embedded_data.pdf", "Facture_FR_MINIMUM.pdf", "Facture_FR_BASIC.pdf", "Facture_FR_EN16931.pdf"):
             with self.subTest(source):
                 xml = extract_xml(os.path.join(SAMPLES_DIR, source))
                 self.assertIn(b"CrossIndustryInvoice", xml)
@@ -89,7 +89,7 @@ class TestPdfWriter(unittest.TestCase):
     def setUp(self):
         self.tmp_dir = tempfile.mkdtemp()
         self.output = os.path.join(self.tmp_dir, "facturx.pdf")
-        level, build = SCENARIOS["distri_invoice_en16931_fe"]
+        level, build = SCENARIOS["fr_invoice_en16931_fe"]
         self.invoice = build()
         self.factory = FacturXFactory(level)
         self.xml = self.factory.builder().build(self.invoice)
@@ -127,11 +127,11 @@ class TestPdfWriter(unittest.TestCase):
         self.assertIn(b'fx:DocumentFileName="factur-x.xml"', xmp)
         self.assertIn(b"pdfaExtension:schemas", xmp)
 
-        self.assertEqual("DISTRI TEST: Invoice 260900001", reader.metadata.title)
-        self.assertEqual("DISTRI TEST", reader.metadata.author)
+        self.assertEqual("FOURNISSEUR TEST: Invoice 260900001", reader.metadata.title)
+        self.assertEqual("FOURNISSEUR TEST", reader.metadata.author)
 
     def test_basicwl_conformance_level(self):
-        level, build = SCENARIOS["distri_invoice_basicwl"]
+        level, build = SCENARIOS["fr_invoice_basicwl"]
         factory = FacturXFactory(level)
         invoice = build()
         factory.pdf_writer().write(
@@ -141,7 +141,7 @@ class TestPdfWriter(unittest.TestCase):
         self.assertIn(b'fx:ConformanceLevel="BASIC WL"', xmp)
 
     def test_overwrite_the_source_pdf(self):
-        """distri-api and allemagne rewrite the invoice PDF in place."""
+        """The invoice PDF is usually rewritten in place."""
         shutil.copy(NO_EMBEDDED_DATA, self.output)
         self._write(pdf=self.output, output=self.output)
         self.assertEqual(serialize(self.xml), extract_xml(self.output))
@@ -154,8 +154,8 @@ class TestPdfWriter(unittest.TestCase):
     def test_credit_note_metadata(self):
         invoice = replace(self.invoice, type_code=DocumentTypeCode.CREDIT_NOTE, number="A1")
         metadata = PdfMetadata.from_invoice(invoice)
-        self.assertEqual("DISTRI TEST: Refund A1", metadata.title)
-        self.assertEqual("Factur-X Refund A1 dated 2026-09-30 issued by DISTRI TEST", metadata.subject)
+        self.assertEqual("FOURNISSEUR TEST: Refund A1", metadata.title)
+        self.assertEqual("Factur-X Refund A1 dated 2026-09-30 issued by FOURNISSEUR TEST", metadata.subject)
 
     def test_srgb_profile_is_shipped(self):
         with open(SRGB_ICC_PATH, "rb") as f:
