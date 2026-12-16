@@ -16,11 +16,11 @@ from facturx.factory import FacturXFactory
 from facturx.levels import Level
 from facturx.models import Note, PaymentTerms, PostalAddress, TradeParty, TradeTax
 from facturx.namespaces import NSMAP
+from facturx.validator import XsdValidator
 from tests.en16931 import en16931_report, saxon_available
 from tests.golden.scenarios import SCENARIOS
 
 GOLDEN_DIR = os.path.join(os.path.dirname(__file__), "golden", "expected")
-XSD_DIR = os.path.join(os.path.dirname(__file__), "..", "src", "facturx", "flavors", "factur-x", "xsd")
 
 
 def _normalized(xml: bytes) -> str:
@@ -29,9 +29,7 @@ def _normalized(xml: bytes) -> str:
 
 
 def _xsd_errors(xml: etree._Element, level: Level):
-    schema = etree.XMLSchema(etree.parse(os.path.join(XSD_DIR, level.profile.xsd_filename)))
-    schema.validate(xml)
-    return [error.message for error in schema.error_log]
+    return XsdValidator(level).errors(xml)
 
 
 def _texts(xml: etree._Element, xpath: str):

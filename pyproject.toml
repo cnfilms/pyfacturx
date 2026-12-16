@@ -38,6 +38,8 @@ exclude = ["*.__pycache__*"]
     "flavors/**/*.xmp",
     "flavors/**/*.yml",
     "icc/*.icc",
+    "xsd/*.xsd",
+    "xmp/*.xmp",
 ]
 [dependency-groups]
 dev = [
