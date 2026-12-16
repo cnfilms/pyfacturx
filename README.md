@@ -91,8 +91,8 @@ xml = extract_xml("invoice.pdf")  # bytes of factur-x.xml, None when the PDF has
 uv run --group dev pytest --cov=facturx --cov-report=term-missing
 ```
 
-- `tests/golden/expected`: XML written for real-life French and German invoices
-  (`tests/golden/scenarios.py`). A change of the XML shows up as a diff on these files.
+- `tests/snapshots/xml`: XML written for real-life French and German invoices
+  (`tests/snapshots/scenarios.py`). A change of the XML shows up as a diff on these files.
 - `tests/test_en16931_schematron.py`: the XSD only checks the structure; these tests also run the
   official EN 16931 CII schematron (XSLT 2.0 from
   [ConnectingEurope/eInvoicing-EN16931](https://github.com/ConnectingEurope/eInvoicing-EN16931),

@@ -17,7 +17,7 @@ from facturx.levels import Level
 from facturx.models import DocumentTypeCode
 from facturx.reader import extract_xml
 from facturx.writer import SRGB_ICC_PATH, SYSTEM_SRGB_ICC_PATH, PdfMetadata, srgb_icc_path
-from tests.golden.scenarios import SCENARIOS
+from tests.snapshots.scenarios import SCENARIOS
 
 SAMPLES_DIR = os.path.join(os.path.dirname(__file__), "sample_invoices")
 NO_EMBEDDED_DATA = os.path.join(SAMPLES_DIR, "no_embedded_data.pdf")

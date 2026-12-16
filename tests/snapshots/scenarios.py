@@ -1,7 +1,7 @@
 """
 Real-life invoices: French invoices and credit notes sent to an approved platform (basicwl or
 en16931_fe) and German ZUGFeRD invoices (en16931_fe). Their XML is frozen in
-tests/golden/expected.
+tests/snapshots/xml.
 """
 
 from datetime import date

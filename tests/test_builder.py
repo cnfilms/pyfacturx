@@ -1,6 +1,6 @@
 """
 CrossIndustryInvoiceBuilder: XML written for real-life French and German invoices
-(tests/golden), and repeated blocks (0..n) written without inheriting anything.
+(tests/snapshots), and repeated blocks (0..n) written without inheriting anything.
 """
 
 import os
@@ -18,9 +18,9 @@ from facturx.models import Note, PaymentTerms, PostalAddress, TradeParty, TradeT
 from facturx.namespaces import NSMAP
 from facturx.validator import XsdValidator
 from tests.en16931 import en16931_report, saxon_available
-from tests.golden.scenarios import SCENARIOS
+from tests.snapshots.scenarios import SCENARIOS
 
-GOLDEN_DIR = os.path.join(os.path.dirname(__file__), "golden", "expected")
+SNAPSHOTS_DIR = os.path.join(os.path.dirname(__file__), "snapshots", "xml")
 
 
 def _normalized(xml: bytes) -> str:
@@ -36,19 +36,19 @@ def _texts(xml: etree._Element, xpath: str):
     return [node.text for node in xml.xpath(xpath, namespaces=NSMAP)]
 
 
-class TestGoldenInvoices(unittest.TestCase):
+class TestSnapshotInvoices(unittest.TestCase):
     """
-    Same XML as tests/golden/expected: the XML written by pyfacturx 3 for the same invoices, with
+    Same XML as tests/snapshots/xml: the XML written by pyfacturx 3 for the same invoices, with
     its bugs on repeated blocks fixed (the v3 files were removed with the v3 code, see git history).
     """
 
     maxDiff = None
 
-    def test_golden_xml(self):
+    def test_snapshot_xml(self):
         for name, (level, build) in SCENARIOS.items():
             with self.subTest(name):
                 xml = serialize(FacturXFactory(level).builder().build(build()))
-                with open(os.path.join(GOLDEN_DIR, name + ".xml"), "rb") as f:
+                with open(os.path.join(SNAPSHOTS_DIR, name + ".xml"), "rb") as f:
                     self.assertEqual(_normalized(f.read()), _normalized(xml))
 
     def test_xsd_valid(self):
