@@ -4,10 +4,12 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pyfacturx"
-version = "3.0.0"
-description = "Factur-X: electronic invoicing standard for France"
+version = "4.0.0"
+description = "Factur-X / ZUGFeRD: Cross Industry Invoice XML embedded in a PDF/A-3"
 readme = "README.md"
-license = "BSD-2-Clause"
+authors = [
+    { name = "CNFilms", email = "technique@cinego.net" }
+]
 requires-python = ">=3.9"
 classifiers = [
     "Development Status :: 4 - Beta",
@@ -15,11 +17,9 @@ classifiers = [
     "Programming Language :: Python :: 3",
     "Operating System :: OS Independent",
 ]
-keywords = ["e-invoice", "Factur-X", "AIFE"]
+keywords = ["e-invoice", "Factur-X", "ZUGFeRD", "EN 16931"]
 dependencies = [
     "lxml>=6.0.2",
-    "pycountry>=20.7.3",
-    "PyYAML>=6.0.1",
     "pypdf>=6.1.1",
 ]
 
@@ -33,11 +33,9 @@ exclude = ["*.__pycache__*"]
 
 [tool.setuptools.package-data]
 "facturx" = [
-    "flavors/**/*.xml",
-    "flavors/**/*.xsd",
-    "flavors/**/*.xmp",
-    "flavors/**/*.yml",
     "icc/*.icc",
+    "xsd/*.xsd",
+    "xmp/*.xmp",
 ]
 [dependency-groups]
 dev = [
