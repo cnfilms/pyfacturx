@@ -22,7 +22,7 @@ from pypdf.generic import (
     create_string_object,
 )
 
-from facturx.builder import serialize
+from facturx.xml_service import serialize
 from facturx.levels import Level
 from facturx.models import CrossIndustryInvoice, DocumentTypeCode
 from facturx.reader import FACTURX_FILENAME, PdfSource, open_pdf

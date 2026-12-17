@@ -11,7 +11,8 @@ from decimal import Decimal
 
 from lxml import etree
 
-from facturx.builder import CrossIndustryInvoiceBuilder, serialize
+from facturx.builder import CrossIndustryInvoiceBuilder
+from facturx.xml_service import serialize
 from facturx.factory import FacturXFactory
 from facturx.levels import Level
 from facturx.models import Note, PaymentTerms, PostalAddress, TradeParty, TradeTax

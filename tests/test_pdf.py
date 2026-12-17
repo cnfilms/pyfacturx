@@ -11,7 +11,7 @@ from unittest import mock
 from pypdf import PdfReader, PdfWriter
 from pypdf.generic import ArrayObject, DecodedStreamObject, DictionaryObject, NameObject, create_string_object
 
-from facturx.builder import serialize
+from facturx.xml_service import serialize
 from facturx.factory import FacturXFactory
 from facturx.levels import Level
 from facturx.models import DocumentTypeCode

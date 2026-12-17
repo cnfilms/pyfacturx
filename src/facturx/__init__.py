@@ -7,7 +7,8 @@ Factur-X / ZUGFeRD invoices: Cross Industry Invoice XML embedded in a PDF/A-3.
     factory.pdf_writer().write(pdf_path, xml, pdf_path, PdfMetadata.from_invoice(invoice))
 """
 
-from facturx.builder import CrossIndustryInvoiceBuilder, serialize
+from facturx.builder import CrossIndustryInvoiceBuilder
+from facturx.xml_service import serialize
 from facturx.factory import FacturXFactory
 from facturx.levels import Level
 from facturx.models import (

@@ -22,7 +22,8 @@ from typing import List, Optional
 
 from lxml import etree
 
-from facturx.builder import CrossIndustryInvoiceBuilder, serialize
+from facturx.builder import CrossIndustryInvoiceBuilder
+from facturx.xml_service import serialize
 from facturx.levels import Level
 from facturx.models import (
     BillingPeriod,
