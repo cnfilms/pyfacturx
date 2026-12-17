@@ -270,7 +270,9 @@ class CrossIndustryInvoiceBuilder:
         return node(
             ram("SpecifiedTradeSettlementHeaderMonetarySummation"),
             leaf(ram("LineTotalAmount"), totals.line_total),
+            leaf(ram("AllowanceTotalAmount"), totals.allowance_total),
             leaf(ram("TaxBasisTotalAmount"), totals.tax_basis_total),
+            # CII-DT-031: currencyID only on the VAT total (BT-110), never on the other amounts
             leaf(ram("TaxTotalAmount"), totals.tax_total, {"currencyID": currency}),
             leaf(ram("GrandTotalAmount"), totals.grand_total),
             leaf(ram("DuePayableAmount"), totals.due_payable),

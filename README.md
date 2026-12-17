@@ -118,18 +118,6 @@ were overwritten, depending on the assignment order.
 | levels `minimum`, `basic`, `en16931` | removed |
 | `is_valid`, `to_dict`, `write_json`, `write_yaml` | removed |
 
-## Project History
-
-This project is a continuation of previous Factur-X libraries:
-
-1. Originally forked from [Akretion's factur-x](https://github.com/akretion/factur-x)
-2. Then forked from [invoice-x's factur-x-ng](https://github.com/invoice-x/factur-x-ng)
-3. Then forked from [cnfilms' factur-x-ng](https://github.com/cnfilms/factur-x-ng)
-
-## License
-
-BSD License (same as upstream projects)
-
 ## Resources
 
 - [Factur-X Official Documentation (FNFE)](https://fnfe-mpe.org/factur-x/)

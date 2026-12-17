@@ -7,7 +7,9 @@ name = "pyfacturx"
 version = "4.0.0"
 description = "Factur-X / ZUGFeRD: Cross Industry Invoice XML embedded in a PDF/A-3"
 readme = "README.md"
-license = "BSD-2-Clause"
+authors = [
+    { name = "CNFilms", email = "technique@cinego.net" }
+]
 requires-python = ">=3.9"
 classifiers = [
     "Development Status :: 4 - Beta",

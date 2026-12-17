@@ -148,6 +148,23 @@ class TestLevels(unittest.TestCase):
             ["urn:factur-x.eu:1p0:basicwl"], _texts(xml, "//ram:GuidelineSpecifiedDocumentContextParameter/ram:ID")
         )
 
+    def test_currency_only_on_tax_total(self):
+        """CII-DT-031: currencyID only on TaxTotalAmount (BT-110), whatever the level."""
+        for name, (level, build) in SCENARIOS.items():
+            with self.subTest(name):
+                xml = CrossIndustryInvoiceBuilder(level).build(build())
+                with_currency = [etree.QName(n).localname for n in xml.xpath("//*[@currencyID]")]
+                self.assertEqual(["TaxTotalAmount"], with_currency)
+
+    def test_allowance_total_written_only_when_given(self):
+        invoice = SCENARIOS["de_invoice"][1]()
+        path = "//ram:SpecifiedTradeSettlementHeaderMonetarySummation/ram:AllowanceTotalAmount"
+        xml = CrossIndustryInvoiceBuilder(Level.EN16931_FE).build(invoice)
+        self.assertEqual(["0"], _texts(xml, path))
+        invoice.totals.allowance_total = None
+        xml = CrossIndustryInvoiceBuilder(Level.EN16931_FE).build(invoice)
+        self.assertEqual([], _texts(xml, path))
+
     def test_dates_and_codes(self):
         invoice = SCENARIOS["de_corrected_invoice"][1]()
         xml = CrossIndustryInvoiceBuilder(Level.EN16931_FE).build(invoice)

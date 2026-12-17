@@ -35,7 +35,7 @@ SIREN = "0002"
 FR_PLATFORM = "0225"
 
 
-def _totals(taxes: List[TradeTax]) -> MonetarySummation:
+def _totals(taxes: List[TradeTax], allowance_total: Optional[Decimal] = None) -> MonetarySummation:
     basis = sum((tax.basis_amount for tax in taxes), Decimal("0"))
     tax_total = sum((tax.calculated_amount for tax in taxes), Decimal("0"))
     return MonetarySummation(
@@ -44,6 +44,7 @@ def _totals(taxes: List[TradeTax]) -> MonetarySummation:
         tax_total=tax_total,
         grand_total=basis + tax_total,
         due_payable=basis + tax_total,
+        allowance_total=allowance_total,
     )
 
 
@@ -131,7 +132,7 @@ def _fr_document(level: Level, type_code: DocumentTypeCode) -> CrossIndustryInvo
         seller=seller,
         buyer=buyer,
         taxes=taxes,
-        totals=_totals(taxes),
+        totals=_totals(taxes, allowance_total=Decimal("0") if level == Level.EN16931_FE else None),
         notes=notes,
         lines=lines,
         buyer_reference="04373 DGATL-DC-PAICT",
@@ -189,7 +190,7 @@ def _de_document(
             vat_id="DE987654321",
         ),
         taxes=taxes,
-        totals=_totals(taxes),
+        totals=_totals(taxes, allowance_total=Decimal("0")),
         lines=[
             LineItem(
                 line_id=str(index),

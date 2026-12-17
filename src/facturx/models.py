@@ -133,6 +133,7 @@ class MonetarySummation:
     tax_total: Decimal  # BT-110
     grand_total: Decimal  # BT-112
     due_payable: Decimal  # BT-115
+    allowance_total: Optional[Decimal] = None  # BT-107
 
 
 @dataclass

@@ -168,6 +168,7 @@
       </ram:SpecifiedTradePaymentTerms>
       <ram:SpecifiedTradeSettlementHeaderMonetarySummation>
         <ram:LineTotalAmount>1100.05</ram:LineTotalAmount>
+        <ram:AllowanceTotalAmount>0</ram:AllowanceTotalAmount>
         <ram:TaxBasisTotalAmount>1100.05</ram:TaxBasisTotalAmount>
         <ram:TaxTotalAmount currencyID="EUR">197.01</ram:TaxTotalAmount>
         <ram:GrandTotalAmount>1297.06</ram:GrandTotalAmount>
