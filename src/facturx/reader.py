@@ -2,13 +2,11 @@
 
 import os
 from io import BytesIO
-from typing import BinaryIO, Optional, Union
+from typing import Optional
 
 from pypdf import PdfReader
 
-FACTURX_FILENAME = "factur-x.xml"
-
-PdfSource = Union[str, "os.PathLike[str]", bytes, BinaryIO]
+from facturx.constants import FACTURX_FILENAME, PdfSource
 
 
 def open_pdf(pdf: PdfSource) -> BytesIO:

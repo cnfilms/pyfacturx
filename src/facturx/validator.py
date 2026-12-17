@@ -6,9 +6,8 @@ from typing import List, Union
 
 from lxml import etree
 
+from facturx.constants import XSD_DIR
 from facturx.levels import Level
-
-XSD_DIR = os.path.join(os.path.dirname(__file__), "xsd")
 
 
 @lru_cache(maxsize=None)

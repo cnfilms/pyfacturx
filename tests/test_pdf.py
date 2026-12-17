@@ -16,7 +16,8 @@ from facturx.factory import FacturXFactory
 from facturx.levels import Level
 from facturx.models import DocumentTypeCode
 from facturx.reader import extract_xml
-from facturx.writer import SRGB_ICC_PATH, SYSTEM_SRGB_ICC_PATH, PdfMetadata, srgb_icc_path
+from facturx.constants import SRGB_ICC_PATH, SYSTEM_SRGB_ICC_PATH
+from facturx.writer import PdfMetadata, srgb_icc_path
 from tests.snapshots.scenarios import SCENARIOS
 
 SAMPLES_DIR = os.path.join(os.path.dirname(__file__), "sample_invoices")

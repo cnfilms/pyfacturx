@@ -11,11 +11,9 @@ from typing import Dict, Optional, Union
 
 from lxml import etree
 
+from facturx.constants import DATE_FORMAT_102, Node
 from facturx.models import Identifier
 from facturx.namespaces import RAM, RSM, UDT
-
-Node = Optional[etree._Element]
-DATE_FORMAT_102 = "102"  # CCYYMMDD
 
 
 def ram(name: str) -> str:

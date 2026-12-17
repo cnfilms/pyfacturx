@@ -8,7 +8,7 @@ import logging
 import os
 from dataclasses import dataclass
 from datetime import datetime, timezone
-from typing import BinaryIO, Dict, List, Union
+from typing import Dict, List, Union
 
 from lxml import etree
 from pypdf import PdfReader, PdfWriter
@@ -22,35 +22,31 @@ from pypdf.generic import (
     create_string_object,
 )
 
-from facturx.xml_service import serialize
+from facturx.constants import (
+    CREATOR,
+    FACTURX_FILENAME,
+    NS_DC,
+    NS_FX,
+    NS_PDF,
+    NS_PDFAID,
+    NS_RDF,
+    NS_X,
+    NS_XML,
+    NS_XMP,
+    OutputTarget,
+    PdfSource,
+    SRGB_ICC_PATH,
+    SRGB_OUTPUT_CONDITION,
+    SYSTEM_SRGB_ICC_PATH,
+    XMP_EXTENSION_SCHEMA_PATH,
+)
 from facturx.levels import Level
 from facturx.models import CrossIndustryInvoice, DocumentTypeCode
-from facturx.reader import FACTURX_FILENAME, PdfSource, open_pdf
+from facturx.reader import open_pdf
+from facturx.xml_service import serialize
 
 logger = logging.getLogger(__name__)
 
-# sRGB profile embedded in the PDF/A-3 OutputIntent when the source PDF has none:
-# - colord's sRGB (ICC v4) when installed (package colord-data), as in previous versions
-# - otherwise sRGB2014.icc (ICC v2) shipped with the package. International Color Consortium:
-#   "may be copied, distributed, embedded, made, used, and sold without restriction"
-#   (https://registry.color.org/profile-library/#license)
-SYSTEM_SRGB_ICC_PATH = "/usr/share/color/icc/colord/sRGB.icc"
-SRGB_ICC_PATH = os.path.join(os.path.dirname(__file__), "icc", "sRGB2014.icc")
-SRGB_OUTPUT_CONDITION = "sRGB IEC61966-2.1"
-
-XMP_EXTENSION_SCHEMA_PATH = os.path.join(os.path.dirname(__file__), "xmp", "Factur-X_extension_schema.xmp")
-CREATOR = "pyfacturx"
-
-NS_X = "adobe:ns:meta/"
-NS_RDF = "http://www.w3.org/1999/02/22-rdf-syntax-ns#"
-NS_DC = "http://purl.org/dc/elements/1.1/"
-NS_PDF = "http://ns.adobe.com/pdf/1.3/"
-NS_XMP = "http://ns.adobe.com/xap/1.0/"
-NS_PDFAID = "http://www.aiim.org/pdfa/ns/id/"
-NS_FX = "urn:factur-x:pdfa:CrossIndustryDocument:invoice:1p0#"
-NS_XML = "http://www.w3.org/XML/1998/namespace"
-
-OutputTarget = Union[str, "os.PathLike[str]", BinaryIO]
 
 
 def srgb_icc_path() -> str:

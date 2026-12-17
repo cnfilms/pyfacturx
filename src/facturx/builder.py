@@ -26,11 +26,9 @@ from facturx.models import (
     TradeParty,
     TradeTax,
 )
+from facturx.constants import VAT, VAT_SCHEME_ID, Node
 from facturx.namespaces import NSMAP, QDT
-from facturx.xml_service import Node, date_node, identifier, leaf, node, ram, rsm
-
-VAT = "VAT"  # BT-118-0 / BT-151-0: always VAT in EN 16931
-VAT_SCHEME_ID = "VA"
+from facturx.xml_service import date_node, identifier, leaf, node, ram, rsm
 
 
 class CrossIndustryInvoiceBuilder:

@@ -6,7 +6,6 @@ CrossIndustryInvoiceBuilder: XML written for real-life French and German invoice
 import os
 import unittest
 from dataclasses import replace
-from datetime import date
 from decimal import Decimal
 
 from lxml import etree
