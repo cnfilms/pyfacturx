@@ -9,8 +9,9 @@ from typing import Optional
 
 from lxml import etree
 
-from facturx.levels import Level, LevelProfile
-from facturx.models import (
+from pyfacturx.constants import VAT, VAT_SCHEME_ID, Node
+from pyfacturx.levels import Level, LevelProfile
+from pyfacturx.models import (
     BillingPeriod,
     CrossIndustryInvoice,
     ElectronicAddress,
@@ -26,9 +27,8 @@ from facturx.models import (
     TradeParty,
     TradeTax,
 )
-from facturx.constants import VAT, VAT_SCHEME_ID, Node
-from facturx.namespaces import NSMAP, QDT
-from facturx.xml_service import date_node, identifier, leaf, node, ram, rsm
+from pyfacturx.namespaces import NSMAP, QDT
+from pyfacturx.xml_service import date_node, identifier, leaf, node, ram, rsm
 
 
 class CrossIndustryInvoiceBuilder:
@@ -92,22 +92,34 @@ class CrossIndustryInvoiceBuilder:
     def _line(self, line: LineItem) -> Node:
         return node(
             ram("IncludedSupplyChainTradeLineItem"),
-            node(ram("AssociatedDocumentLineDocument"), leaf(ram("LineID"), line.line_id)),
+            node(
+                ram("AssociatedDocumentLineDocument"), leaf(ram("LineID"), line.line_id)
+            ),
             node(
                 ram("SpecifiedTradeProduct"),
                 leaf(ram("SellerAssignedID"), line.seller_assigned_id),
                 leaf(ram("BuyerAssignedID"), line.buyer_assigned_id),
                 leaf(ram("Name"), line.name),
                 leaf(ram("Description"), line.description),
-                *(self._characteristic(characteristic) for characteristic in line.characteristics),
+                *(
+                    self._characteristic(characteristic)
+                    for characteristic in line.characteristics
+                ),
             ),
             node(
                 ram("SpecifiedLineTradeAgreement"),
-                node(ram("NetPriceProductTradePrice"), leaf(ram("ChargeAmount"), line.net_price)),
+                node(
+                    ram("NetPriceProductTradePrice"),
+                    leaf(ram("ChargeAmount"), line.net_price),
+                ),
             ),
             node(
                 ram("SpecifiedLineTradeDelivery"),
-                leaf(ram("BilledQuantity"), line.billed_quantity, {"unitCode": line.unit_code}),
+                leaf(
+                    ram("BilledQuantity"),
+                    line.billed_quantity,
+                    {"unitCode": line.unit_code},
+                ),
             ),
             node(
                 ram("SpecifiedLineTradeSettlement"),
@@ -224,7 +236,11 @@ class CrossIndustryInvoiceBuilder:
     def _payment_means(self, payment_means: Optional[PaymentMeans]) -> Node:
         if payment_means is None:
             return None
-        account_name = payment_means.account_name if self._profile.has_payment_account_name else None
+        account_name = (
+            payment_means.account_name
+            if self._profile.has_payment_account_name
+            else None
+        )
         bic = payment_means.bic if self._profile.has_payment_bic else None
         return node(
             ram("SpecifiedTradeSettlementPaymentMeans"),
@@ -234,7 +250,10 @@ class CrossIndustryInvoiceBuilder:
                 leaf(ram("IBANID"), payment_means.iban),
                 leaf(ram("AccountName"), account_name),
             ),
-            node(ram("PayeeSpecifiedCreditorFinancialInstitution"), leaf(ram("BICID"), bic)),
+            node(
+                ram("PayeeSpecifiedCreditorFinancialInstitution"),
+                leaf(ram("BICID"), bic),
+            ),
         )
 
     def _tax(self, tax: TradeTax) -> Node:
@@ -259,7 +278,9 @@ class CrossIndustryInvoiceBuilder:
     def _payment_terms(self, terms: Optional[PaymentTerms]) -> Node:
         if terms is None:
             return None
-        description = terms.description if self._profile.has_payment_terms_description else None
+        description = (
+            terms.description if self._profile.has_payment_terms_description else None
+        )
         return node(
             ram("SpecifiedTradePaymentTerms"),
             leaf(ram("Description"), description),
@@ -284,5 +305,7 @@ class CrossIndustryInvoiceBuilder:
         return node(
             ram("InvoiceReferencedDocument"),
             leaf(ram("IssuerAssignedID"), reference.number),
-            date_node(ram("FormattedIssueDateTime"), reference.issue_date, namespace=QDT),
+            date_node(
+                ram("FormattedIssueDateTime"), reference.issue_date, namespace=QDT
+            ),
         )

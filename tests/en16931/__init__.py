@@ -36,7 +36,9 @@ def _compiled() -> Tuple[object, object]:
     from saxonche import PySaxonProcessor
 
     processor = PySaxonProcessor(license=False)
-    executable = processor.new_xslt30_processor().compile_stylesheet(stylesheet_file=XSLT)
+    executable = processor.new_xslt30_processor().compile_stylesheet(
+        stylesheet_file=XSLT
+    )
     return processor, executable  # keep the processor alive alongside the executable
 
 
@@ -44,7 +46,9 @@ def en16931_report(xml: bytes) -> List[Tuple[str, str, str]]:
     """Failed assertions: [(flag, rule id, message)], flag = fatal | warning."""
     processor, executable = _compiled()
     node = processor.parse_xml(xml_text=xml.decode("utf-8"))
-    svrl = etree.fromstring(executable.transform_to_string(xdm_node=node).encode("utf-8"))
+    svrl = etree.fromstring(
+        executable.transform_to_string(xdm_node=node).encode("utf-8")
+    )
     return [
         (
             failure.get("flag"),

@@ -9,15 +9,21 @@ from io import BytesIO
 from unittest import mock
 
 from pypdf import PdfReader, PdfWriter
-from pypdf.generic import ArrayObject, DecodedStreamObject, DictionaryObject, NameObject, create_string_object
+from pypdf.generic import (
+    ArrayObject,
+    DecodedStreamObject,
+    DictionaryObject,
+    NameObject,
+    create_string_object,
+)
 
-from facturx.xml_service import serialize
-from facturx.factory import FacturXFactory
-from facturx.levels import Level
-from facturx.models import DocumentTypeCode
-from facturx.reader import extract_xml
-from facturx.constants import SRGB_ICC_PATH, SYSTEM_SRGB_ICC_PATH
-from facturx.writer import PdfMetadata, srgb_icc_path
+from pyfacturx.constants import SRGB_ICC_PATH, SYSTEM_SRGB_ICC_PATH
+from pyfacturx.factory import FacturXFactory
+from pyfacturx.levels import Level
+from pyfacturx.models import DocumentTypeCode
+from pyfacturx.reader import extract_xml
+from pyfacturx.writer import PdfMetadata, srgb_icc_path
+from pyfacturx.xml_service import serialize
 from tests.snapshots.scenarios import SCENARIOS
 
 SAMPLES_DIR = os.path.join(os.path.dirname(__file__), "sample_invoices")
@@ -37,7 +43,9 @@ def _pdf_with_output_intent() -> bytes:
             NameObject("/DestOutputProfile"): writer._add_object(profile),
         }
     )
-    writer._root_object[NameObject("/OutputIntents")] = ArrayObject([writer._add_object(intent)])
+    writer._root_object[NameObject("/OutputIntents")] = ArrayObject(
+        [writer._add_object(intent)]
+    )
     pdf = BytesIO()
     writer.write(pdf)
     return pdf.getvalue()
@@ -72,7 +80,12 @@ class TestReader(unittest.TestCase):
         self.assertIsNone(extract_xml(NO_EMBEDDED_DATA))
 
     def test_pdf_with_xml(self):
-        for source in ("embedded_data.pdf", "Facture_FR_MINIMUM.pdf", "Facture_FR_BASIC.pdf", "Facture_FR_EN16931.pdf"):
+        for source in (
+            "embedded_data.pdf",
+            "Facture_FR_MINIMUM.pdf",
+            "Facture_FR_BASIC.pdf",
+            "Facture_FR_EN16931.pdf",
+        ):
             with self.subTest(source):
                 xml = extract_xml(os.path.join(SAMPLES_DIR, source))
                 self.assertIn(b"CrossIndustryInvoice", xml)
@@ -100,7 +113,9 @@ class TestPdfWriter(unittest.TestCase):
 
     def _write(self, pdf=NO_EMBEDDED_DATA, output=None):
         output = output or self.output
-        self.factory.pdf_writer().write(pdf, self.xml, output, PdfMetadata.from_invoice(self.invoice))
+        self.factory.pdf_writer().write(
+            pdf, self.xml, output, PdfMetadata.from_invoice(self.invoice)
+        )
 
     def test_write_pdf(self):
         self._write()
@@ -118,9 +133,13 @@ class TestPdfWriter(unittest.TestCase):
         # PDF/A-3: OutputIntent built from the sRGB profile (system one or shipped one)
         output_intent = root["/OutputIntents"][0].get_object()
         self.assertEqual("/GTS_PDFA1", output_intent["/S"])
-        self.assertEqual("sRGB IEC61966-2.1", output_intent["/OutputConditionIdentifier"])
+        self.assertEqual(
+            "sRGB IEC61966-2.1", output_intent["/OutputConditionIdentifier"]
+        )
         with open(srgb_icc_path(), "rb") as f:
-            self.assertEqual(f.read(), output_intent["/DestOutputProfile"].get_object().get_data())
+            self.assertEqual(
+                f.read(), output_intent["/DestOutputProfile"].get_object().get_data()
+            )
 
         # XMP: Factur-X extension schema with the conformance level
         xmp = root["/Metadata"].get_object().get_data()
@@ -136,9 +155,14 @@ class TestPdfWriter(unittest.TestCase):
         factory = FacturXFactory(level)
         invoice = build()
         factory.pdf_writer().write(
-            NO_EMBEDDED_DATA, factory.builder().build(invoice), self.output, PdfMetadata.from_invoice(invoice)
+            NO_EMBEDDED_DATA,
+            factory.builder().build(invoice),
+            self.output,
+            PdfMetadata.from_invoice(invoice),
         )
-        xmp = PdfReader(self.output).trailer["/Root"]["/Metadata"].get_object().get_data()
+        xmp = (
+            PdfReader(self.output).trailer["/Root"]["/Metadata"].get_object().get_data()
+        )
         self.assertIn(b'fx:ConformanceLevel="BASIC WL"', xmp)
 
     def test_overwrite_the_source_pdf(self):
@@ -153,10 +177,15 @@ class TestPdfWriter(unittest.TestCase):
         self.assertEqual(serialize(self.xml), extract_xml(output.getvalue()))
 
     def test_credit_note_metadata(self):
-        invoice = replace(self.invoice, type_code=DocumentTypeCode.CREDIT_NOTE, number="A1")
+        invoice = replace(
+            self.invoice, type_code=DocumentTypeCode.CREDIT_NOTE, number="A1"
+        )
         metadata = PdfMetadata.from_invoice(invoice)
         self.assertEqual("FOURNISSEUR TEST: Refund A1", metadata.title)
-        self.assertEqual("Factur-X Refund A1 dated 2026-09-30 issued by FOURNISSEUR TEST", metadata.subject)
+        self.assertEqual(
+            "Factur-X Refund A1 dated 2026-09-30 issued by FOURNISSEUR TEST",
+            metadata.subject,
+        )
 
     def test_srgb_profile_is_shipped(self):
         with open(SRGB_ICC_PATH, "rb") as f:
@@ -166,20 +195,27 @@ class TestPdfWriter(unittest.TestCase):
         self.assertEqual(b"RGB ", header[16:20])
 
     def test_srgb_profile_prefers_system_colord_profile(self):
-        with mock.patch("facturx.writer.os.path.isfile", return_value=True):
+        with mock.patch("pyfacturx.writer.os.path.isfile", return_value=True):
             self.assertEqual(SYSTEM_SRGB_ICC_PATH, srgb_icc_path())
 
     def test_srgb_profile_falls_back_to_shipped_profile(self):
-        with mock.patch("facturx.writer.SYSTEM_SRGB_ICC_PATH", os.path.join(self.tmp_dir, "missing.icc")):
+        with mock.patch(
+            "pyfacturx.writer.SYSTEM_SRGB_ICC_PATH",
+            os.path.join(self.tmp_dir, "missing.icc"),
+        ):
             self.assertEqual(SRGB_ICC_PATH, srgb_icc_path())
             self._write()
 
-        output_intent = PdfReader(self.output).trailer["/Root"]["/OutputIntents"][0].get_object()
+        output_intent = (
+            PdfReader(self.output).trailer["/Root"]["/OutputIntents"][0].get_object()
+        )
         with open(SRGB_ICC_PATH, "rb") as f:
-            self.assertEqual(f.read(), output_intent["/DestOutputProfile"].get_object().get_data())
+            self.assertEqual(
+                f.read(), output_intent["/DestOutputProfile"].get_object().get_data()
+            )
 
     def test_keeps_original_output_intent(self):
-        with mock.patch("facturx.writer.read_icc_profile") as read_icc_profile:
+        with mock.patch("pyfacturx.writer.read_icc_profile") as read_icc_profile:
             self._write(pdf=_pdf_with_output_intent())
         read_icc_profile.assert_not_called()
 

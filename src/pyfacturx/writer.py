@@ -8,7 +8,7 @@ import logging
 import os
 from dataclasses import dataclass
 from datetime import datetime, timezone
-from typing import Dict, List, Union
+from typing import Union
 
 from lxml import etree
 from pypdf import PdfReader, PdfWriter
@@ -22,7 +22,7 @@ from pypdf.generic import (
     create_string_object,
 )
 
-from facturx.constants import (
+from pyfacturx.constants import (
     CREATOR,
     FACTURX_FILENAME,
     NS_DC,
@@ -33,20 +33,19 @@ from facturx.constants import (
     NS_X,
     NS_XML,
     NS_XMP,
-    OutputTarget,
-    PdfSource,
     SRGB_ICC_PATH,
     SRGB_OUTPUT_CONDITION,
     SYSTEM_SRGB_ICC_PATH,
     XMP_EXTENSION_SCHEMA_PATH,
+    OutputTarget,
+    PdfSource,
 )
-from facturx.levels import Level
-from facturx.models import CrossIndustryInvoice, DocumentTypeCode
-from facturx.reader import open_pdf
-from facturx.xml_service import serialize
+from pyfacturx.levels import Level
+from pyfacturx.models import CrossIndustryInvoice, DocumentTypeCode
+from pyfacturx.reader import open_pdf
+from pyfacturx.xml_service import serialize
 
 logger = logging.getLogger(__name__)
-
 
 
 def srgb_icc_path() -> str:
@@ -72,14 +71,19 @@ class PdfMetadata:
 
     @classmethod
     def from_invoice(cls, invoice: CrossIndustryInvoice) -> "PdfMetadata":
-        document = "Refund" if invoice.type_code == DocumentTypeCode.CREDIT_NOTE else "Invoice"
+        document = (
+            "Refund" if invoice.type_code == DocumentTypeCode.CREDIT_NOTE else "Invoice"
+        )
         seller = invoice.seller.name or ""
         number = invoice.number or ""
         issue_date = invoice.issue_date.isoformat() if invoice.issue_date else ""
         return cls(
             title=("%s: %s %s" % (seller, document, number)).strip(": "),
             author=seller,
-            subject=("Factur-X %s %s dated %s issued by %s" % (document, number, issue_date, seller)).strip(),
+            subject=(
+                "Factur-X %s %s dated %s issued by %s"
+                % (document, number, issue_date, seller)
+            ).strip(),
             keywords="%s, Factur-X" % document,
         )
 
@@ -118,12 +122,18 @@ class FacturXPDFWriter:
                 NameObject("/Names"): DictionaryObject(
                     {
                         NameObject("/EmbeddedFiles"): DictionaryObject(
-                            {NameObject("/Names"): ArrayObject([create_string_object(FACTURX_FILENAME), filespec])}
+                            {
+                                NameObject("/Names"): ArrayObject(
+                                    [create_string_object(FACTURX_FILENAME), filespec]
+                                )
+                            }
                         )
                     }
                 ),
                 NameObject("/PageMode"): NameObject("/UseAttachments"),
-                NameObject("/OutputIntents"): ArrayObject(self._output_intents(writer, source)),
+                NameObject("/OutputIntents"): ArrayObject(
+                    self._output_intents(writer, source)
+                ),
             }
         )
         writer.add_metadata(self._info(metadata, now))
@@ -144,7 +154,9 @@ class FacturXPDFWriter:
                 NameObject("/Subtype"): NameObject("/text/xml"),
                 NameObject("/Params"): DictionaryObject(
                     {
-                        NameObject("/CheckSum"): create_string_object(hashlib.md5(xml).hexdigest()),
+                        NameObject("/CheckSum"): create_string_object(
+                            hashlib.md5(xml).hexdigest()
+                        ),
                         NameObject("/ModDate"): create_string_object(_pdf_date(now)),
                         NameObject("/Size"): NumberObject(len(xml)),
                     }
@@ -162,14 +174,17 @@ class FacturXPDFWriter:
                     NameObject("/F"): filename,
                     NameObject("/UF"): filename,
                     NameObject("/EF"): DictionaryObject(
-                        {NameObject("/F"): file_entry_obj, NameObject("/UF"): file_entry_obj}
+                        {
+                            NameObject("/F"): file_entry_obj,
+                            NameObject("/UF"): file_entry_obj,
+                        }
                     ),
                 }
             )
         )
 
     @staticmethod
-    def _output_intents(writer: PdfWriter, source: PdfReader) -> List[IndirectObject]:
+    def _output_intents(writer: PdfWriter, source: PdfReader) -> list[IndirectObject]:
         """The OutputIntents of the source PDF, or a sRGB one (required by PDF/A-3)."""
         intents = []
         for intent in source.root_object.get("/OutputIntents", []):
@@ -189,16 +204,22 @@ class FacturXPDFWriter:
                     {
                         NameObject("/Type"): NameObject("/OutputIntent"),
                         NameObject("/S"): NameObject("/GTS_PDFA1"),
-                        NameObject("/OutputConditionIdentifier"): create_string_object(SRGB_OUTPUT_CONDITION),
-                        NameObject("/Info"): create_string_object(SRGB_OUTPUT_CONDITION),
-                        NameObject("/DestOutputProfile"): writer._add_object(icc_stream),
+                        NameObject("/OutputConditionIdentifier"): create_string_object(
+                            SRGB_OUTPUT_CONDITION
+                        ),
+                        NameObject("/Info"): create_string_object(
+                            SRGB_OUTPUT_CONDITION
+                        ),
+                        NameObject("/DestOutputProfile"): writer._add_object(
+                            icc_stream
+                        ),
                     }
                 )
             )
         ]
 
     @staticmethod
-    def _info(metadata: PdfMetadata, now: datetime) -> Dict[str, str]:
+    def _info(metadata: PdfMetadata, now: datetime) -> dict[str, str]:
         return {
             "/Author": metadata.author,
             "/CreationDate": _pdf_date(now),
@@ -209,10 +230,17 @@ class FacturXPDFWriter:
             "/Title": metadata.title,
         }
 
-    def _xmp_metadata(self, writer: PdfWriter, metadata: PdfMetadata, now: datetime) -> IndirectObject:
+    def _xmp_metadata(
+        self, writer: PdfWriter, metadata: PdfMetadata, now: datetime
+    ) -> IndirectObject:
         stream = DecodedStreamObject()
         stream.set_data(self._xmp(metadata, now))
-        stream.update({NameObject("/Type"): NameObject("/Metadata"), NameObject("/Subtype"): NameObject("/XML")})
+        stream.update(
+            {
+                NameObject("/Type"): NameObject("/Metadata"),
+                NameObject("/Subtype"): NameObject("/XML"),
+            }
+        )
         return writer._add_object(stream)
 
     def _xmp(self, metadata: PdfMetadata, now: datetime) -> bytes:
@@ -225,7 +253,9 @@ class FacturXPDFWriter:
 
         dc = _xmp_description(rdf, "dc", NS_DC)
         _xmp_alt(etree.SubElement(dc, "{%s}title" % NS_DC), metadata.title)
-        creator_seq = etree.SubElement(etree.SubElement(dc, "{%s}creator" % NS_DC), "{%s}Seq" % NS_RDF)
+        creator_seq = etree.SubElement(
+            etree.SubElement(dc, "{%s}creator" % NS_DC), "{%s}Seq" % NS_RDF
+        )
         etree.SubElement(creator_seq, "{%s}li" % NS_RDF).text = metadata.author
         _xmp_alt(etree.SubElement(dc, "{%s}description" % NS_DC), metadata.subject)
 
@@ -239,13 +269,21 @@ class FacturXPDFWriter:
 
         rdf.append(_xmp_extension_schema())
         facturx = _xmp_description(rdf, "fx", NS_FX)
-        facturx.set("{%s}ConformanceLevel" % NS_FX, self.level.profile.xmp_conformance_level)
+        facturx.set(
+            "{%s}ConformanceLevel" % NS_FX, self.level.profile.xmp_conformance_level
+        )
         facturx.set("{%s}DocumentFileName" % NS_FX, FACTURX_FILENAME)
         facturx.set("{%s}DocumentType" % NS_FX, "INVOICE")
         facturx.set("{%s}Version" % NS_FX, "1.0")
 
-        body = etree.tostring(root, pretty_print=True, encoding="UTF-8", xml_declaration=False)
-        return '<?xpacket begin="﻿" id="W5M0MpCehiHzreSzNTczkc9d"?>'.encode("utf-8") + body + b'<?xpacket end="w"?>'
+        body = etree.tostring(
+            root, pretty_print=True, encoding="UTF-8", xml_declaration=False
+        )
+        return (
+            '<?xpacket begin="﻿" id="W5M0MpCehiHzreSzNTczkc9d"?>'.encode("utf-8")
+            + body
+            + b'<?xpacket end="w"?>'
+        )
 
 
 def _pdf_date(value: datetime) -> str:
@@ -256,19 +294,29 @@ def _xmp_date(value: datetime) -> str:
     return value.strftime("%Y-%m-%dT%H:%M:%S+00:00")
 
 
-def _xmp_description(rdf: etree._Element, prefix: str, namespace: str) -> etree._Element:
-    description = etree.SubElement(rdf, "{%s}Description" % NS_RDF, nsmap={prefix: namespace})
+def _xmp_description(
+    rdf: etree._Element, prefix: str, namespace: str
+) -> etree._Element:
+    description = etree.SubElement(
+        rdf, "{%s}Description" % NS_RDF, nsmap={prefix: namespace}
+    )
     description.set("{%s}about" % NS_RDF, "")
     return description
 
 
 def _xmp_alt(parent: etree._Element, text: str) -> None:
-    li = etree.SubElement(etree.SubElement(parent, "{%s}Alt" % NS_RDF), "{%s}li" % NS_RDF)
+    li = etree.SubElement(
+        etree.SubElement(parent, "{%s}Alt" % NS_RDF), "{%s}li" % NS_RDF
+    )
     li.text = text
     li.set("{%s}lang" % NS_XML, "x-default")
 
 
 def _xmp_extension_schema() -> etree._Element:
     """PDF/A extension schema description of the Factur-X XMP properties (required by PDF/A-3)."""
-    descriptions = etree.parse(XMP_EXTENSION_SCHEMA_PATH).getroot().findall("{%s}Description" % NS_RDF)
+    descriptions = (
+        etree.parse(XMP_EXTENSION_SCHEMA_PATH)
+        .getroot()
+        .findall("{%s}Description" % NS_RDF)
+    )
     return descriptions[1]

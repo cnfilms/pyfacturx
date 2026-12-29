@@ -2,10 +2,10 @@
 
 from typing import Union
 
-from facturx.builder import CrossIndustryInvoiceBuilder
-from facturx.levels import Level
-from facturx.validator import XsdValidator
-from facturx.writer import FacturXPDFWriter
+from pyfacturx.builder import CrossIndustryInvoiceBuilder
+from pyfacturx.levels import Level
+from pyfacturx.validator import XsdValidator
+from pyfacturx.writer import FacturXPDFWriter
 
 
 class FacturXFactory:

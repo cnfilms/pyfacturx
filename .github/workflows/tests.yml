@@ -5,35 +5,29 @@ on:
   workflow_call:
 
 jobs:
+  ruff:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/ruff-action@v4.0.0
+        with:
+          args: "format --check --diff"
+
   pytest:
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        # minimum declared in pyproject.toml + latest
-        python-version: ['3.9', '3.13']
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
 
-      # Python is installed by uv (python-build-standalone), not actions/setup-python:
-      # setup-python no longer provides 3.9 on recent ubuntu-latest images.
-      - name: Install uv and Python ${{ matrix.python-version }}
+      - name: Set up Python
+        uses: actions/setup-python@v6.2.0
+
+      - name: Install uv
         uses: astral-sh/setup-uv@v8.1.0
-        with:
-          python-version: ${{ matrix.python-version }}
-          enable-cache: true
 
       - name: Install dependencies
-        # dev group: pytest + saxonche (EN 16931 schematron tests)
         run: uv sync --group dev
 
-      - name: Run tests with coverage
-        run: |
-          uv run pytest --junitxml=pytest.xml --cov-report=term-missing:skip-covered --cov=facturx
-
-      - name: Pytest coverage comment
-        if: matrix.python-version == '3.9'
-        uses: MishaKav/pytest-coverage-comment@v1
-        with:
-          junitxml-path: ./pytest.xml
+      - name: Run pytest
+        run: uv run pytest --cov
+  

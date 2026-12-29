@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 from datetime import date
 from decimal import Decimal
 from enum import Enum
-from typing import List, Optional
+from typing import Optional
 
 
 class DocumentTypeCode(str, Enum):
@@ -167,7 +167,7 @@ class LineItem:
     seller_assigned_id: Optional[str] = None  # BT-155
     buyer_assigned_id: Optional[str] = None  # BT-156
     description: Optional[str] = None  # BT-154
-    characteristics: List[ProductCharacteristic] = field(default_factory=list)
+    characteristics: list[ProductCharacteristic] = field(default_factory=list)
 
 
 @dataclass
@@ -178,10 +178,10 @@ class CrossIndustryInvoice:
     currency: str  # BT-5 (ISO 4217)
     seller: TradeParty
     buyer: TradeParty
-    taxes: List[TradeTax]  # 1..n
+    taxes: list[TradeTax]  # 1..n
     totals: MonetarySummation
-    notes: List[Note] = field(default_factory=list)
-    lines: List[LineItem] = field(default_factory=list)
+    notes: list[Note] = field(default_factory=list)
+    lines: list[LineItem] = field(default_factory=list)
     buyer_reference: Optional[str] = None  # BT-10, e.g. Chorus Pro service code
     buyer_order_reference: Optional[str] = None  # BT-13
     contract_reference: Optional[str] = None  # BT-12
@@ -191,4 +191,6 @@ class CrossIndustryInvoice:
     billing_period: Optional[BillingPeriod] = None
     payment_terms: Optional[PaymentTerms] = None
     preceding_invoice: Optional[InvoiceReference] = None
-    business_process: Optional[str] = None  # BT-23, e.g. S1 on a French platform (services invoice)
+    business_process: Optional[str] = (
+        None  # BT-23, e.g. S1 on a French platform (services invoice)
+    )

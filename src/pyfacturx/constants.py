@@ -28,7 +28,9 @@ SYSTEM_SRGB_ICC_PATH = "/usr/share/color/icc/colord/sRGB.icc"
 SRGB_ICC_PATH = os.path.join(PACKAGE_DIR, "icc", "sRGB2014.icc")
 SRGB_OUTPUT_CONDITION = "sRGB IEC61966-2.1"
 
-XMP_EXTENSION_SCHEMA_PATH = os.path.join(PACKAGE_DIR, "xmp", "Factur-X_extension_schema.xmp")
+XMP_EXTENSION_SCHEMA_PATH = os.path.join(
+    PACKAGE_DIR, "xmp", "Factur-X_extension_schema.xmp"
+)
 
 # --- XMP namespaces (writer) ----------------------------------------------------------------
 NS_X = "adobe:ns:meta/"
