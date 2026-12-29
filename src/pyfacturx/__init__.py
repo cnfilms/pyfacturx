@@ -7,11 +7,11 @@ Factur-X / ZUGFeRD invoices: Cross Industry Invoice XML embedded in a PDF/A-3.
     factory.pdf_writer().write(pdf_path, xml, pdf_path, PdfMetadata.from_invoice(invoice))
 """
 
-from facturx.builder import CrossIndustryInvoiceBuilder
-from facturx.xml_service import serialize
-from facturx.factory import FacturXFactory
-from facturx.levels import Level
-from facturx.models import (
+from pyfacturx.builder import CrossIndustryInvoiceBuilder
+from pyfacturx.xml_service import serialize
+from pyfacturx.factory import FacturXFactory
+from pyfacturx.levels import Level
+from pyfacturx.models import (
     BillingPeriod,
     CrossIndustryInvoice,
     DocumentTypeCode,
@@ -30,9 +30,9 @@ from facturx.models import (
     TradeParty,
     TradeTax,
 )
-from facturx.reader import extract_xml
-from facturx.validator import XsdValidator
-from facturx.writer import FacturXPDFWriter, PdfMetadata
+from pyfacturx.reader import extract_xml
+from pyfacturx.validator import XsdValidator
+from pyfacturx.writer import FacturXPDFWriter, PdfMetadata
 
 __all__ = [
     "BillingPeriod",

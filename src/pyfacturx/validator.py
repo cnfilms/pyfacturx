@@ -2,12 +2,12 @@
 
 import os
 from functools import lru_cache
-from typing import List, Union
+from typing import Union
 
 from lxml import etree
 
-from facturx.constants import XSD_DIR
-from facturx.levels import Level
+from pyfacturx.constants import XSD_DIR
+from pyfacturx.levels import Level
 
 
 @lru_cache(maxsize=None)
@@ -25,7 +25,7 @@ class XsdValidator:
     def __init__(self, level: Level) -> None:
         self.level = level
 
-    def errors(self, xml: Union[etree._Element, bytes]) -> List[str]:
+    def errors(self, xml: Union[etree._Element, bytes]) -> list[str]:
         """XSD errors, empty when the XML is valid. Never raises on an invalid XML."""
         tree = etree.fromstring(xml) if isinstance(xml, bytes) else xml
         schema = _schema(self.level.profile.xsd_filename)

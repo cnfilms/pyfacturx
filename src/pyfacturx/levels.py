@@ -7,7 +7,6 @@ its XSD. Data a level cannot carry (e.g. lines in BASIC WL) is not written.
 
 from dataclasses import dataclass
 from enum import Enum
-from typing import Dict
 
 
 @dataclass(frozen=True)
@@ -32,7 +31,7 @@ class Level(str, Enum):
         return _PROFILES[self]
 
 
-_PROFILES: Dict[Level, LevelProfile] = {
+_PROFILES: dict[Level, LevelProfile] = {
     Level.BASICWL: LevelProfile(
         guideline_id="urn:factur-x.eu:1p0:basicwl",
         xsd_filename="FACTUR-X_BASIC-WL.xsd",

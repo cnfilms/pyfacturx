@@ -6,7 +6,7 @@ from typing import Optional
 
 from pypdf import PdfReader
 
-from facturx.constants import FACTURX_FILENAME, PdfSource
+from pyfacturx.constants import FACTURX_FILENAME, PdfSource
 
 
 def open_pdf(pdf: PdfSource) -> BytesIO:

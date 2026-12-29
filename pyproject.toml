@@ -1,6 +1,6 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
-build-backend = "setuptools.build_meta"
+requires = ["uv_build>=0.12.0,<0.14"]
+build-backend = "uv_build"
 
 [project]
 name = "pyfacturx"
@@ -12,34 +12,25 @@ authors = [
 ]
 requires-python = ">=3.9"
 classifiers = [
-    "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
     "Programming Language :: Python :: 3",
     "Operating System :: OS Independent",
+    "Topic :: Office/Business :: Financial",
+    "Topic :: Office/Business :: Financial :: Accounting",
 ]
-keywords = ["e-invoice", "Factur-X", "ZUGFeRD", "EN 16931"]
+keywords = ["e-invoice", "Factur-X", "ZUGFeRD", "EN 16931", "Cross Industry Invoice", "PDF/A-3", "XSD", "XML", "XSLT", "Schematron", "basicwl"]
 dependencies = [
     "lxml>=6.0.2",
     "pypdf>=6.1.1",
 ]
 
-[tool.pytest.ini_options]
-testpaths = ["tests"]
-
-[tool.setuptools.packages.find]
-where = ["src"]
-include = ["facturx*"]
-exclude = ["*.__pycache__*"]
-
-[tool.setuptools.package-data]
-"facturx" = [
-    "icc/*.icc",
-    "xsd/*.xsd",
-    "xmp/*.xmp",
-]
 [dependency-groups]
 dev = [
     "pytest>=8",
     "pytest-cov>=7.1.0",
+    "ruff>=0.17.8",
     "saxonche==13.1.1",  # EN 16931 schematron (XSLT 2.0) in tests/en16931
 ]
+
+[project.urls]
+Source = "https://github.com/cnfilms/pyfacturx"

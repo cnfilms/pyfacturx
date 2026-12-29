@@ -7,13 +7,13 @@ is never created, so the tree is never cleaned afterwards.
 
 from datetime import date
 from enum import Enum
-from typing import Dict, Optional, Union
+from typing import Optional, Union
 
 from lxml import etree
 
-from facturx.constants import DATE_FORMAT_102, Node
-from facturx.models import Identifier
-from facturx.namespaces import RAM, RSM, UDT
+from pyfacturx.constants import DATE_FORMAT_102, Node
+from pyfacturx.models import Identifier
+from pyfacturx.namespaces import RAM, RSM, UDT
 
 
 def ram(name: str) -> str:
@@ -35,7 +35,7 @@ def text(value: Union[str, int, Enum, object]) -> str:
     return str(value)
 
 
-def leaf(tag: str, value: object, attrib: Optional[Dict[str, str]] = None) -> Node:
+def leaf(tag: str, value: object, attrib: Optional[dict[str, str]] = None) -> Node:
     """Element with a text, or None when the value is missing (None or empty string)."""
     if value is None or value == "":
         return None
@@ -56,7 +56,9 @@ def node(tag: str, *children: Node) -> Node:
 
 def date_node(tag: str, value: Optional[date], namespace: str = UDT) -> Node:
     """Date element holding a DateTimeString in format 102, or None without a date."""
-    return node(tag, leaf("{%s}DateTimeString" % namespace, value, {"format": DATE_FORMAT_102}))
+    return node(
+        tag, leaf("{%s}DateTimeString" % namespace, value, {"format": DATE_FORMAT_102})
+    )
 
 
 def identifier(tag: str, value: Optional[Identifier]) -> Node:
@@ -68,4 +70,6 @@ def identifier(tag: str, value: Optional[Identifier]) -> Node:
 
 def serialize(xml: etree._Element) -> bytes:
     """XML bytes as embedded in the PDF."""
-    return etree.tostring(xml, pretty_print=True, xml_declaration=True, encoding="UTF-8")
+    return etree.tostring(
+        xml, pretty_print=True, xml_declaration=True, encoding="UTF-8"
+    )
