@@ -1,3 +1,8 @@
+[![uv](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json)](https://github.com/astral-sh/uv)
+[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
+[![pypi](https://img.shields.io/pypi/v/pyfacturx.svg)](https://pypi.org/project/pyfacturx/)
+[![Downloads](https://img.shields.io/pypi/dd/pyfacturx.svg)](https://pypi.org/project/pyfacturx/)
+
 # pyfacturx
 
 Python library writing Factur-X / ZUGFeRD invoices: a PDF/A-3 with the structured invoice
