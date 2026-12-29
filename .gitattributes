@@ -1,0 +1,2 @@
+# Official EN 16931 schematron, not part of the library: keep it out of the language stats
+tests/en16931/*.xslt linguist-vendored
