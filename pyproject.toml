@@ -30,7 +30,13 @@ dev = [
     "pytest-cov>=7.1.0",
     "ruff>=0.17.8",
     "saxonche==13.1.1",  # EN 16931 schematron (XSLT 2.0) in tests/en16931
+    "ty>=1.5.0",
+    "types-lxml>=2026.2.16",
 ]
 
 [project.urls]
 Source = "https://github.com/cnfilms/pyfacturx"
+
+[tool.ty.analysis]
+# saxonche (dev only, EN 16931 schematron tests) is a compiled module without type hints
+allowed-unresolved-imports = ["saxonche"]

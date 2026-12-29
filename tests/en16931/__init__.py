@@ -13,7 +13,7 @@ update ``VERSION``.
 
 import functools
 import os
-from typing import List, Tuple
+from typing import Any, List, Tuple
 
 from lxml import etree
 
@@ -31,7 +31,7 @@ def saxon_available() -> bool:
 
 
 @functools.lru_cache(maxsize=1)
-def _compiled() -> Tuple[object, object]:
+def _compiled() -> Tuple[Any, Any]:  # saxonche ships no type hints
     # local import: saxonche is a dev-only dependency
     from saxonche import PySaxonProcessor
 

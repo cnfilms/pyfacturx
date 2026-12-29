@@ -32,7 +32,7 @@ class XsdValidator:
         if schema.validate(tree):
             return []
         # the path locates the error in a tree built in memory, which has no line numbers
-        return ["%s: %s" % (error.path, error.message) for error in schema.error_log]  # type: ignore[attr-defined]
+        return ["%s: %s" % (error.path, error.message) for error in schema.error_log]
 
     def is_valid(self, xml: Union[etree._Element, bytes]) -> bool:
         return not self.errors(xml)
