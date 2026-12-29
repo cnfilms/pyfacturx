@@ -221,6 +221,7 @@ class TestLevels(unittest.TestCase):
 
     def test_serialize_keeps_non_ascii_characters(self):
         invoice = SCENARIOS["de_invoice"][1]()
+        assert invoice.buyer.address is not None
         invoice.buyer.address.city = "München"
         xml = serialize(CrossIndustryInvoiceBuilder(Level.EN16931_FE).build(invoice))
         self.assertIn("München".encode("utf-8"), xml)
